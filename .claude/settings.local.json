@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pandoc \"C:\\\\Users\\\\yueyanglim\\\\Desktop\\\\Wealth OS\\\\working_files\\\\agent_01_stock_broker_prd\\\\Stock_Intelligence_Assistant_PRD_v8.docx\" -o /tmp/prd_output.md)",
+      "Read(//tmp/**)",
+      "Read(//c/Users/user/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/7fb642db-4286-4b46-9cf9-e90e26a10c2a/2034fdb3-69f7-49b7-826b-e0eb43395b01/skills/docx/**)",
+      "Bash(python scripts/office/unpack.py \"C:\\\\Users\\\\yueyanglim\\\\Desktop\\\\Wealth OS\\\\working_files\\\\agent_01_stock_broker_prd\\\\Stock_Intelligence_Assistant_PRD_v8.docx\" /tmp/prd_unpacked/)",
+      "Bash(pip install:*)",
+      "Bash(python scripts/office/unpack.py \"C:\\\\Users\\\\user\\\\Desktop\\\\Wealth OS\\\\working_files\\\\agent_01_stock_broker_prd\\\\Stock_Intelligence_Assistant_PRD_v8.docx\" /tmp/prd_unpacked/)",
+      "Read(//c/tmp/**)",
+      "Bash(find /tmp -name *.xml)",
+      "Bash(python -c \"import os, tempfile; print\\(tempfile.gettempdir\\(\\)\\)\")",
+      "Bash(python scripts/office/unpack.py \"C:\\\\Users\\\\user\\\\Desktop\\\\Wealth OS\\\\working_files\\\\agent_01_stock_broker_prd\\\\Stock_Intelligence_Assistant_PRD_v8.docx\" \"C:\\\\Users\\\\user\\\\AppData\\\\Local\\\\Temp\\\\prd_unpacked\")"
+    ]
+  }
+}
