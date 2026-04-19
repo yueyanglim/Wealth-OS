@@ -3,53 +3,28 @@ import { useDailyBrief, useIdeas } from '../../hooks'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
-function HomeIcon({ active }: { active: boolean }) {
+function Icon({ d, active }: { d: string; active: boolean }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={active ? 0 : 2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
     </svg>
   )
 }
 
-function LightbulbIcon({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={active ? 0 : 2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-    </svg>
-  )
+const ICONS = {
+  home: 'M3 11.5L12 4l9 7.5M5 10.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-9.5',
+  ideas: 'M9 18h6M10 22h4M12 3a7 7 0 00-4 12.7V17a1 1 0 001 1h6a1 1 0 001-1v-1.3A7 7 0 0012 3z',
+  portfolio: 'M3 7h18v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM8 7V5a2 2 0 012-2h4a2 2 0 012 2v2',
+  watchlist: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6z',
+  planner: 'M3 3v18h18M7 15l4-4 3 3 5-6',
 }
 
-function BriefcaseIcon({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={active ? 0 : 2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-    </svg>
-  )
-}
-
-function EyeIcon({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={active ? 0 : 2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-    </svg>
-  )
-}
-
-function ChartIcon({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={active ? 0 : 2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-    </svg>
-  )
-}
-
-// ─── Badge component ──────────────────────────────────────────────────────────
+// ─── Badge ────────────────────────────────────────────────────────────────────
 
 function Badge({ count }: { count: number }) {
   if (count === 0) return null
   return (
-    <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+    <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none shadow-lg ring-2 ring-white">
       {count > 9 ? '9+' : count}
     </span>
   )
@@ -58,14 +33,12 @@ function Badge({ count }: { count: number }) {
 // ─── Nav items ────────────────────────────────────────────────────────────────
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home', Icon: HomeIcon, exact: true },
-  { to: '/ideas', label: 'Ideas', Icon: LightbulbIcon },
-  { to: '/portfolio', label: 'Portfolio', Icon: BriefcaseIcon },
-  { to: '/watchlist', label: 'Watchlist', Icon: EyeIcon },
-  { to: '/planner', label: 'Planner', Icon: ChartIcon },
+  { to: '/', label: 'Home', icon: ICONS.home },
+  { to: '/ideas', label: 'Ideas', icon: ICONS.ideas },
+  { to: '/portfolio', label: 'Portfolio', icon: ICONS.portfolio },
+  { to: '/watchlist', label: 'Watch', icon: ICONS.watchlist },
+  { to: '/planner', label: 'Planner', icon: ICONS.planner },
 ] as const
-
-// ─── BottomNav component ──────────────────────────────────────────────────────
 
 export default function BottomNav() {
   const { data: brief } = useDailyBrief()
@@ -80,32 +53,41 @@ export default function BottomNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 safe-bottom">
-      <div className="flex justify-around items-stretch h-16 max-w-lg mx-auto">
-        {NAV_ITEMS.map(({ to, label, Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 gap-0.5 relative
-               transition-colors duration-150 min-h-[48px]
-               ${isActive ? 'text-brand-600' : 'text-gray-400 hover:text-gray-600'}`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <div className="relative">
-                  <Icon active={isActive} />
-                  <Badge count={badges[to] ?? 0} />
-                </div>
-                <span className={`text-[10px] font-medium leading-tight ${isActive ? 'text-brand-600' : 'text-gray-400'}`}>
-                  {label}
-                </span>
-              </>
-            )}
-          </NavLink>
-        ))}
+    <nav className="fixed bottom-0 left-0 right-0 z-50 safe-bottom pointer-events-none">
+      <div className="pointer-events-auto max-w-lg mx-auto px-3 pb-3">
+        <div className="relative backdrop-blur-xl bg-white/85 border border-gray-200/70 rounded-2xl shadow-[0_10px_40px_-12px_rgba(15,19,38,0.25)]">
+          <div className="flex justify-around items-stretch h-16">
+            {NAV_ITEMS.map(({ to, label, icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className="flex flex-col items-center justify-center flex-1 gap-0.5 relative min-h-[48px]"
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span className="absolute inset-x-3 top-1 h-[3px] rounded-full bg-brand-gradient" />
+                    )}
+                    <div
+                      className={`relative flex flex-col items-center gap-0.5 transition-all duration-200 ${
+                        isActive ? 'text-brand-600 scale-105' : 'text-gray-400 hover:text-gray-600'
+                      }`}
+                    >
+                      <div className="relative">
+                        <Icon d={icon} active={isActive} />
+                        <Badge count={badges[to] ?? 0} />
+                      </div>
+                      <span className={`text-[10px] font-semibold tracking-wide ${isActive ? 'text-brand-600' : 'text-gray-400'}`}>
+                        {label}
+                      </span>
+                    </div>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </div>
       </div>
     </nav>
   )

@@ -13,22 +13,22 @@ const STRATEGY_LABELS: Record<StrategyType, string> = {
 }
 
 const STRATEGY_COLORS: Record<StrategyType, string> = {
-  buy_the_dip: 'bg-blue-100 text-blue-700',
-  momentum: 'bg-purple-100 text-purple-700',
-  dividend_capture: 'bg-green-100 text-green-700',
-  value_investing: 'bg-amber-100 text-amber-700',
+  buy_the_dip: 'bg-blue-50 text-blue-700 border-blue-200',
+  momentum: 'bg-purple-50 text-purple-700 border-purple-200',
+  dividend_capture: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  value_investing: 'bg-amber-50 text-amber-700 border-amber-200',
 }
 
 function probColor(p: number): string {
-  if (p >= 0.65) return 'text-green-600'
-  if (p >= 0.45) return 'text-yellow-600'
-  return 'text-red-500'
+  if (p >= 0.65) return 'text-emerald-600'
+  if (p >= 0.45) return 'text-amber-600'
+  return 'text-rose-500'
 }
 
 function probBg(p: number): string {
-  if (p >= 0.65) return 'bg-green-50 border border-green-100'
-  if (p >= 0.45) return 'bg-yellow-50 border border-yellow-100'
-  return 'bg-red-50 border border-red-100'
+  if (p >= 0.65) return 'bg-emerald-50 border-emerald-200'
+  if (p >= 0.45) return 'bg-amber-50 border-amber-200'
+  return 'bg-rose-50 border-rose-200'
 }
 
 // ─── Filter Bar ───────────────────────────────────────────────────────────────
@@ -47,23 +47,21 @@ function FilterBar({
   onChange: (f: Filters) => void
 }) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-      {/* Exchange filter */}
+    <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
       <select
         value={filters.exchange}
         onChange={(e) => onChange({ ...filters, exchange: e.target.value })}
-        className="flex-shrink-0 text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-400"
+        className="select"
       >
         <option value="all">All Markets</option>
-        <option value="US">US Only</option>
-        <option value="MY">Bursa Only</option>
+        <option value="US">US</option>
+        <option value="MY">Bursa</option>
       </select>
 
-      {/* Strategy filter */}
       <select
         value={filters.strategy}
         onChange={(e) => onChange({ ...filters, strategy: e.target.value })}
-        className="flex-shrink-0 text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-400"
+        className="select"
       >
         <option value="">All Strategies</option>
         <option value="buy_the_dip">Buy the Dip</option>
@@ -72,13 +70,12 @@ function FilterBar({
         <option value="value_investing">Value Investing</option>
       </select>
 
-      {/* Min probability filter */}
       <select
         value={filters.min_probability}
         onChange={(e) => onChange({ ...filters, min_probability: Number(e.target.value) })}
-        className="flex-shrink-0 text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-400"
+        className="select"
       >
-        <option value={0}>Any probability</option>
+        <option value={0}>Any prob.</option>
         <option value={0.4}>40%+</option>
         <option value={0.5}>50%+</option>
         <option value={0.6}>60%+</option>
@@ -90,24 +87,36 @@ function FilterBar({
 
 // ─── Idea Card ────────────────────────────────────────────────────────────────
 
+function ScoreBar({ label, value }: { label: string; value: number }) {
+  const pct = Math.max(0, Math.min(100, (value / 10) * 100))
+  return (
+    <div className="bg-gray-50 rounded-lg p-1.5 text-center border border-gray-100">
+      <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">{label}</p>
+      <p className="text-sm font-bold text-gray-800 tabular mt-0.5">{value.toFixed(1)}</p>
+      <div className="h-1 bg-gray-200 rounded-full mt-1 overflow-hidden">
+        <div className="h-full bg-brand-gradient rounded-full" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  )
+}
+
 function IdeaCard({ idea }: { idea: ScoreSnapshot }) {
   const navigate = useNavigate()
   const [expanded, setExpanded] = useState(false)
   const stratType = idea.strategy_type as StrategyType
   const stratLabel = STRATEGY_LABELS[stratType] ?? stratType
-  const stratColor = STRATEGY_COLORS[stratType] ?? 'bg-gray-100 text-gray-700'
+  const stratColor = STRATEGY_COLORS[stratType] ?? 'bg-gray-50 text-gray-700 border-gray-200'
 
   return (
-    <div className="card">
-      {/* Header row */}
-      <div className="flex items-start justify-between mb-3">
+    <div className="card animate-fade-in-up">
+      <div className="flex items-start justify-between mb-3 gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-lg font-bold text-gray-900">{idea.ticker}</h3>
+            <h3 className="text-lg font-bold text-gray-900 tracking-tight">{idea.ticker}</h3>
             <span className={idea.exchange === 'US' ? 'badge-us' : 'badge-my'}>
               {idea.exchange}
             </span>
-            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${stratColor}`}>
+            <span className={`pill border ${stratColor}`}>
               {stratLabel}
             </span>
           </div>
@@ -115,67 +124,57 @@ function IdeaCard({ idea }: { idea: ScoreSnapshot }) {
             <p className="text-xs text-gray-500 mt-0.5 truncate">{idea.name}</p>
           )}
           {idea.sector && (
-            <p className="text-xs text-gray-400">{idea.sector}</p>
+            <p className="text-[11px] text-gray-400 mt-0.5">{idea.sector}</p>
           )}
         </div>
 
-        {/* Probability circle */}
-        <div className={`rounded-2xl px-3 py-2 text-center ml-3 ${probBg(idea.probability)}`}>
-          <p className={`text-2xl font-bold leading-tight ${probColor(idea.probability)}`}>
+        <div className={`flex-shrink-0 rounded-2xl px-3 py-2 text-center border ${probBg(idea.probability)}`}>
+          <p className={`text-2xl font-extrabold leading-tight tabular ${probColor(idea.probability)}`}>
             {(idea.probability * 100).toFixed(0)}%
           </p>
-          <p className="text-xs text-gray-400">prob</p>
+          <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">prob.</p>
         </div>
       </div>
 
-      {/* Score bars */}
       <div className="grid grid-cols-4 gap-1.5 mb-3">
-        {[
-          { label: 'Fund', value: idea.fundamental_score },
-          { label: 'Tech', value: idea.technical_score },
-          { label: 'Strat', value: idea.strategy_score },
-          { label: 'AI', value: idea.ai_score },
-        ].map(({ label, value }) => (
-          <div key={label} className="bg-gray-50 rounded-lg p-1.5 text-center">
-            <p className="text-xs text-gray-400">{label}</p>
-            <p className="text-sm font-bold text-gray-800">{value.toFixed(1)}</p>
-          </div>
-        ))}
+        <ScoreBar label="Fund" value={idea.fundamental_score} />
+        <ScoreBar label="Tech" value={idea.technical_score} />
+        <ScoreBar label="Strat" value={idea.strategy_score} />
+        <ScoreBar label="AI" value={idea.ai_score} />
       </div>
 
-      {/* Expected return + window */}
-      <div className="flex gap-3 mb-3">
-        <div className="bg-green-50 rounded-lg px-3 py-1.5 text-center">
-          <p className="text-xs text-gray-500">Expected return</p>
-          <p className="text-sm font-bold text-green-700">+{idea.expected_return_pct.toFixed(1)}%</p>
+      <div className="flex gap-2 mb-3">
+        <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-1.5 text-center">
+          <p className="text-[10px] text-emerald-700/70 uppercase tracking-wider font-semibold">Expected</p>
+          <p className="text-sm font-bold text-emerald-700 tabular">+{idea.expected_return_pct.toFixed(1)}%</p>
         </div>
-        <div className="bg-gray-50 rounded-lg px-3 py-1.5 text-center">
-          <p className="text-xs text-gray-500">Window</p>
-          <p className="text-sm font-bold text-gray-700">{idea.expected_window_days} days</p>
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-center">
+          <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Window</p>
+          <p className="text-sm font-bold text-gray-700 tabular">{idea.expected_window_days}d</p>
         </div>
         <div className="ml-auto self-center">
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-            idea.status === 'active' ? 'badge-active' : idea.status === 'monitoring' ? 'badge-monitoring' : 'badge-inactive'
-          }`}>
+          <span className={
+            idea.status === 'active' ? 'badge-active' :
+            idea.status === 'monitoring' ? 'badge-monitoring' : 'badge-inactive'
+          }>
             {idea.status}
           </span>
         </div>
       </div>
 
-      {/* AI Bullets (collapsed by default) */}
       {idea.ai_bullets.length > 0 && (
         <div>
           <button
             onClick={() => setExpanded((e) => !e)}
-            className="text-xs text-brand-600 font-medium mb-1.5"
+            className="text-xs text-brand-600 font-semibold mb-1.5 hover:text-brand-700"
           >
-            {expanded ? 'Hide analysis' : 'Show analysis'}
+            {expanded ? '▲ Hide analysis' : '▼ Show analysis'}
           </button>
           {expanded && (
-            <ul className="space-y-1 mb-3">
+            <ul className="space-y-1.5 mb-3 animate-fade-in-up">
               {idea.ai_bullets.map((b, i) => (
-                <li key={i} className="text-xs text-gray-600 flex gap-1.5">
-                  <span className="text-brand-400 mt-0.5 flex-shrink-0">•</span>
+                <li key={i} className="text-[13px] text-gray-600 flex gap-2 leading-relaxed">
+                  <span className="text-brand-400 mt-0.5 flex-shrink-0">◆</span>
                   <span>{b}</span>
                 </li>
               ))}
@@ -184,10 +183,9 @@ function IdeaCard({ idea }: { idea: ScoreSnapshot }) {
         </div>
       )}
 
-      {/* CTA */}
       <button
         onClick={() => navigate(`/trade/${idea.ticker}`)}
-        className="w-full btn-primary py-2.5 text-sm mt-1"
+        className="btn-primary w-full text-sm py-2.5 mt-1"
       >
         I want to act on this
       </button>
@@ -214,10 +212,10 @@ export default function Ideas() {
 
   return (
     <div className="p-4 pb-6 space-y-4 max-w-lg mx-auto">
-      <div className="pt-2">
-        <h1 className="text-2xl font-bold text-gray-900">Stock Ideas</h1>
-        <p className="text-sm text-gray-500">
-          {ideas ? `${ideas.length} idea${ideas.length !== 1 ? 's' : ''} found` : 'Scanning universe...'}
+      <div className="pt-1">
+        <h1 className="page-title">Stock Ideas</h1>
+        <p className="page-subtitle">
+          {ideas ? `${ideas.length} idea${ideas.length !== 1 ? 's' : ''} ranked by conviction` : 'Scanning universe…'}
         </p>
       </div>
 
@@ -226,19 +224,15 @@ export default function Ideas() {
       {isLoading && (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="card animate-pulse">
-              <div className="h-6 bg-gray-200 rounded w-1/3 mb-3" />
-              <div className="h-4 bg-gray-100 rounded w-2/3 mb-2" />
-              <div className="h-4 bg-gray-100 rounded w-1/2" />
-            </div>
+            <div key={i} className="skeleton h-56" />
           ))}
         </div>
       )}
 
       {error && (
-        <div className="card border-l-4 border-l-red-400 bg-red-50">
-          <p className="text-red-700 font-semibold">Failed to load ideas</p>
-          <p className="text-red-500 text-sm mt-1">
+        <div className="card border-l-4 border-l-rose-400 bg-rose-50">
+          <p className="text-rose-700 font-semibold">Failed to load ideas</p>
+          <p className="text-rose-500 text-sm mt-1">
             {error instanceof Error ? error.message : 'Unknown error'}
           </p>
         </div>
@@ -246,8 +240,8 @@ export default function Ideas() {
 
       {!isLoading && !error && ideas && ideas.length === 0 && (
         <div className="card text-center py-10">
-          <p className="text-gray-400 font-medium">No ideas match your filters</p>
-          <p className="text-gray-300 text-sm mt-1">Try lowering the probability threshold</p>
+          <p className="text-gray-500 font-medium">No ideas match your filters</p>
+          <p className="text-gray-400 text-sm mt-1">Try lowering the probability threshold</p>
         </div>
       )}
 
